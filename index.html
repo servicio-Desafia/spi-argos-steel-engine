@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARGOS Steel Engine | V1.0</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+
+        .glass-box {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .neon-text {
+            text-shadow: 0 0 10px rgba(56, 189, 248, 0.8), 0 0 20px rgba(56, 189, 248, 0.4);
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #0ea5e9 0%, #3b82f6 100%);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen p-8 flex flex-col items-center justify-start overflow-auto" x-data="steelApp()">
+
+    <!-- Header Premium -->
+    <header class="w-full max-w-6xl flex justify-between items-center mb-8 glass-box p-6 rounded-2xl">
+        <div>
+            <h1
+                class="text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-blue-600 neon-text tracking-tight cursor-default">
+                ARGOS STEEL ENGINE <span class="text-sm font-normal text-slate-400 align-top">V1.0</span>
+            </h1>
+            <p class="text-slate-400 mt-1 text-sm font-light">Motor Paramétrico AISI S400 - Despiece BOM en Tiempo Real
+            </p>
+        </div>
+        <div class="flex gap-4">
+            <div
+                class="px-4 py-2 rounded-full bg-slate-800/50 border border-slate-700 text-xs font-semibold text-emerald-400 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Sistema Operativo
+            </div>
+            <div
+                class="px-4 py-2 rounded-full bg-slate-800/50 border border-slate-700 text-xs font-semibold text-sky-400">
+                GCP Cloud Ready
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+        <!-- Tablero de Entradas (Editor JSON) -->
+        <section class="lg:col-span-1 glass-box rounded-2xl p-6 flex flex-col h-[700px]">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-semibold text-slate-200">Revit Data Injector</h2>
+                <button @click="resetData()" class="text-xs text-rose-400 hover:text-rose-300 transition">Reset</button>
+            </div>
+            <p class="text-xs text-slate-400 mb-4">Pega el payload JSON exportado del modelo 50m2 de Argos.</p>
+
+            <textarea x-model="jsonInput"
+                class="flex-grow w-full bg-[#0b1120] text-emerald-300 font-mono text-xs p-4 rounded-xl border border-slate-700 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 resize-none transition"
+                spellcheck="false"></textarea>
+
+            <button @click="calculate()"
+                class="mt-4 w-full gradient-bg hover:opacity-90 text-white font-bold py-3 px-6 rounded-xl shadow-lg shadow-blue-500/30 transition-all transform hover:scale-[1.02] flex justify-center items-center gap-2">
+                <svg x-show="loading" class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg"
+                    fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                    </path>
+                </svg>
+                <span x-text="loading ? 'Procesando Tensor...' : 'EJECUTAR MOTOR SÍSMICO'"></span>
+            </button>
+        </section>
+
+        <!-- Tablero de Resultados (BOM) -->
+        <section class="lg:col-span-2 glass-box rounded-2xl p-6 flex flex-col h-[700px] overflow-hidden">
+            <h2 class="text-lg font-semibold text-slate-200 mb-6 flex items-center gap-2">
+                <svg class="w-5 h-5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                    </path>
+                </svg>
+                Bill of Materials (BOM) Global
+            </h2>
+
+            <!-- Vacio State -->
+            <div x-show="!result" class="flex-grow flex flex-col items-center justify-center text-slate-500">
+                <svg class="w-16 h-16 mb-4 opacity-20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1"
+                        d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10">
+                    </path>
+                </svg>
+                <p>Esperando telemetría del modelo Revit...</p>
+            </div>
+
+            <!-- Resultados -->
+            <div x-show="result" class="flex-grow overflow-y-auto pr-2 space-y-6 custom-scrollbar"
+                style="display: none;">
+
+                <!-- Kpi Cards -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-slate-800/50 border border-slate-700/50 p-4 rounded-xl">
+                        <p class="text-xs text-slate-400 uppercase tracking-wider">Montantes C90</p>
+                        <p class="text-3xl font-bold text-sky-400" x-text="result?.totales.und_montantes_24"></p>
+                    </div>
+                    <div class="bg-slate-800/50 border border-slate-700/50 p-4 rounded-xl">
+                        <p class="text-xs text-slate-400 uppercase tracking-wider">Metros Canal U90</p>
+                        <p class="text-3xl font-bold text-emerald-400" x-text="result?.totales.ml_canales"></p>
+                    </div>
+                    <div class="bg-slate-800/50 border border-slate-700/50 p-4 rounded-xl">
+                        <p class="text-xs text-slate-400 uppercase tracking-wider">Tornillos Est.</p>
+                        <p class="text-3xl font-bold text-amber-400" x-text="result?.totales.und_tornillos"></p>
+                    </div>
+                    <div class="bg-slate-800/50 border border-slate-700/50 p-4 rounded-xl">
+                        <p class="text-xs text-slate-400 uppercase tracking-wider">Hold-Downs HDQ8</p>
+                        <p class="text-3xl font-bold text-rose-400" x-text="result?.totales.und_hold_downs"></p>
+                    </div>
+                    <div class="col-span-2 bg-slate-800/50 border border-slate-700/50 p-4 rounded-xl">
+                        <p class="text-xs text-slate-400 uppercase tracking-wider mb-1">Ingeniería Sísmica (AISI S400)
+                        </p>
+                        <div class="flex justify-between items-end">
+                            <div><span class="text-2xl font-bold text-violet-400"
+                                    x-text="result?.totales.ml_flejes"></span> <span class="text-slate-500 text-sm">ml
+                                    Flat Straps</span></div>
+                            <div><span class="text-2xl font-bold text-fuchsia-400"
+                                    x-text="result?.totales.und_stiffeners"></span> <span
+                                    class="text-slate-500 text-sm">Web Stiffeners</span></div>
+                        </div>
+                    </div>
+                    <div class="col-span-2 bg-slate-800/50 border border-slate-700/50 p-4 rounded-xl">
+                        <p class="text-xs text-slate-400 uppercase tracking-wider mb-1">Muros Procesados</p>
+                        <p class="text-2xl font-bold text-slate-200"
+                            x-text="result?.reporte_muros.length + ' Entidades'"></p>
+                    </div>
+                </div>
+
+                <!-- Detalle por muro -->
+                <div>
+                    <h3 class="text-sm font-semibold text-slate-300 mb-3 border-b border-slate-700 pb-2">Desglose
+                        Analítico por Muro</h3>
+                    <div class="space-y-2">
+                        <template x-for="muro in result?.reporte_muros" :key="muro.muro_id">
+                            <div
+                                class="bg-[#0b1120]/50 border border-slate-800 p-3 flex justify-between items-center rounded-lg hover:bg-slate-800/50 transition">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-2 h-2 rounded-full"
+                                        :class="muro.es_estructural ? 'bg-rose-500' : 'bg-slate-500'"></div>
+                                    <span class="font-mono text-sm text-sky-200" x-text="muro.muro_id"></span>
+                                </div>
+                                <div class="flex gap-4 text-xs font-mono text-slate-400">
+                                    <span title="Montantes"><span class="text-sky-400"
+                                            x-text="muro.und_montantes"></span> C90</span>
+                                    <span title="Canales"><span class="text-emerald-400"
+                                            x-text="muro.ml_canales"></span>m U90</span>
+                                    <span title="Tornillos" x-show="muro.und_tornillos > 0"><span class="text-amber-400"
+                                            x-text="muro.und_tornillos"></span> Tx</span>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <script>
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('steelApp', () => ({
+                loading: false,
+                result: null,
+                jsonInput: `[
+  {
+    "muro_id": "M1_Fachada_Sur",
+    "long_m": 5.0,
+    "alto_m": 2.6,
+    "es_estructural": true,
+    "aperturas": [
+      {"tipo": "puerta", "ancho_m": 1.0},
+      {"tipo": "ventana", "ancho_m": 1.2}
+    ]
+  },
+  {
+    "muro_id": "M2_Lateral_Ciego",
+    "long_m": 4.0,
+    "alto_m": 2.6,
+    "es_estructural": true,
+    "aperturas": []
+  },
+  {
+    "muro_id": "M3_Bano_Interno",
+    "long_m": 2.5,
+    "alto_m": 2.4,
+    "es_estructural": false,
+    "aperturas": [
+      {"tipo": "puerta", "ancho_m": 0.8}
+    ]
+  }
+]`,
+                resetData() {
+                    this.result = null;
+                },
+                async calculate() {
+                    try {
+                        this.loading = true;
+                        const payload = JSON.parse(this.jsonInput);
+
+                        const response = await fetch('/api/calculate', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+
+                        if (!response.ok) throw new Error('API Error');
+
+                        this.result = await response.json();
+                    } catch (e) {
+                        alert('Error JSON Payload: Valida la estructura.');
+                        console.error(e);
+                    } finally {
+                        this.loading = false;
+                    }
+                }
+            }))
+        })
+    </script>
+</body>
+
+</html>
